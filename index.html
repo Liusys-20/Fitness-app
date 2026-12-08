@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>训练记录</title>
+<style>
+:root{--bg:#e9ecef;--card:#fff;--tx:#14181d;--mut:#667080;--ln:#dde1e6;--in:#eff2f5;--ac:#1d5fd0;--acx:#fff;--ok:#1f9d55;--okbg:#e4f5ea;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101317;--card:#1a1f26;--tx:#eef1f4;--mut:#93a0b0;--ln:#2b323c;--in:#252b34;--ac:#5b93f0;--acx:#0b1220;--ok:#4cc380;--okbg:#17301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#101317;--card:#1a1f26;--tx:#eef1f4;--mut:#93a0b0;--ln:#2b323c;--in:#252b34;--ac:#5b93f0;--acx:#0b1220;--ok:#4cc380;--okbg:#17301f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,"PingFang SC","Noto Sans SC","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;background-color:var(--bg);padding-bottom:150px}
+main{max-width:520px;margin:0 auto;padding:16px 14px}
+header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px}
+h1{font-size:22px;margin:0;font-weight:700}
+.sub{color:var(--mut);font-size:13px}
+.clock{font-size:34px;font-weight:700;letter-spacing:-.5px}
+.card{background:var(--card);border-radius:14px;padding:12px;margin-bottom:12px}
+.eh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.eh b{font-size:17px}
+.x{background:none;border:0;color:var(--mut);font-size:13px;padding:6px}
+.row{display:grid;grid-template-columns:34px 1fr 1fr 52px;gap:8px;align-items:center;padding:4px 0}
+.row.h{color:var(--mut);font-size:12px}
+.row.h span,.row span:first-child{text-align:center}
+.row input{width:100%;height:44px;border:0;border-radius:10px;background:var(--in);color:var(--tx);font:inherit;font-size:20px;font-weight:600;text-align:center}
+.row input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.ck{height:44px;border:0;border-radius:10px;background:var(--in);color:var(--mut);font-size:20px}
+.row.on input{background:var(--okbg)}
+.row.on .ck{background:var(--ok);color:#fff}
+.add{width:100%;margin-top:6px;height:40px;border:1px dashed var(--ln);border-radius:10px;background:none;color:var(--ac);font:inherit;font-weight:600}
+.big{width:100%;height:50px;border:0;border-radius:12px;background:var(--card);color:var(--ac);font:inherit;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--ln);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar>div{max-width:520px;margin:0 auto}
+.rest{display:none;align-items:center;gap:8px;margin-bottom:10px}
+.rest.show{display:flex}
+.rest .t{font-size:26px;font-weight:700;min-width:70px}
+.prog{flex:1;height:8px;border-radius:4px;background:var(--in);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--ac);transition:width 1s linear}
+.sm{height:36px;padding:0 10px;border:0;border-radius:8px;background:var(--in);color:var(--tx);font:inherit;font-size:14px}
+.fin{width:100%;height:50px;border:0;border-radius:12px;background:var(--ac);color:var(--acx);font:inherit;font-weight:700;font-size:17px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.ov.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:80%;overflow:auto}
+.sheet h2{margin:0 0 10px;font-size:18px}
+.pick{display:block;width:100%;text-align:left;padding:13px 4px;border:0;border-bottom:1px solid var(--ln);background:none;color:var(--tx);font:inherit}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 16px}
+.stats div{background:var(--in);border-radius:10px;padding:10px;text-align:center}
+.stats b{display:block;font-size:22px}
+.stats span{font-size:12px;color:var(--mut)}
+.note{color:var(--mut);font-size:12px;margin:0 0 14px}
+.q,.cus input{width:100%;height:44px;border:0;border-radius:10px;background:var(--in);color:var(--tx);font:inherit;padding:0 12px}
+.q{margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:6px;padding-bottom:6px}
+.chip{flex:none;height:34px;padding:0 13px;border:0;border-radius:17px;background:var(--in);color:var(--tx);font:inherit;font-size:14px}
+.chip.on{background:var(--ac);color:var(--acx)}
+.pick small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.cus{display:flex;gap:8px;margin-top:12px}
+.cus .sm{flex:none;height:44px}
+.kcal{font-size:20px;font-weight:700;margin:2px 0 8px}
+.tabs{display:flex;gap:6px;background:var(--in);border-radius:12px;padding:4px;margin-bottom:14px}
+.tb{flex:1;height:38px;border:0;border-radius:9px;background:none;color:var(--mut);font:inherit;font-weight:600}
+.tb.on{background:var(--card);color:var(--tx)}
+.ta{width:100%;height:120px;border:0;border-radius:10px;background:var(--in);color:var(--tx);font:12px/1.4 monospace;padding:8px}
+.fld{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.fld input,.fld select{width:55%;height:40px;border:0;border-radius:8px;background:var(--in);color:var(--tx);font:inherit;padding:0 10px;text-align:right}
+.hi{border-bottom:1px solid var(--ln);padding:10px 0}
+.hi summary{cursor:pointer}
+.hx{margin:8px 0;font-size:14px}
+.an{background:var(--in);border-radius:12px;padding:10px;margin-bottom:12px}
+.an select{width:100%;height:40px;border:0;border-radius:8px;background:var(--card);color:var(--tx);font:inherit;padding:0 8px;margin-bottom:6px}
+.an svg{width:100%;height:auto;display:block}
+.pr{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ok);color:#fff;padding:8px 14px;border-radius:20px;font-weight:700;z-index:9;display:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<main><div class="tabs"><button class="tb on" data-a="tab" data-t="w">训练</button><button class="tb" data-a="tab" data-t="b">身体数据</button><button class="tb" data-a="tab" data-t="d">饮食</button><button class="tb" data-a="tab" data-t="s">设置</button></div>
+<header>
+<div><h1>推胸日</h1><div class="sub" id="date"></div></div>
+<div style="text-align:right"><div class="clock" id="clock">00:00</div><button class="sm" data-a="hist">历史记录</button></div>
+</header>
+<div id="list"></div>
+<button class="big" data-a="open">＋ 添加动作</button>
+<section id="pgD" style="display:none"><h1 style="margin-bottom:4px">饮食计划</h1><p class="note">根据“身体数据”页的信息估算每日目标，仅供参考。</p>
+<div class="card"><b>过敏原与忌口</b><p class="note" style="margin:4px 0 8px">选中的食物会在食谱里被替换，记录食物时也会标出警告。只保存在你的浏览器里。</p><div class="sub">过敏原</div><div class="chips" id="av1" style="flex-wrap:wrap"></div><div class="sub">忌口</div><div class="chips" id="av2" style="flex-wrap:wrap"></div><p class="note" style="margin:6px 0 0">本应用只检查内置食物库里的常见食材，不能保证食物不含过敏原，也无法识别交叉污染。严重过敏请以食品标签和医生的建议为准。</p></div>
+<div class="card"><div class="fld"><label for="act">每周训练频率</label><select id="act"><option value="1.2">几乎不练</option><option value="1.375">每周 1–2 次</option><option value="1.55">每周 3–4 次</option><option value="1.725">每周 5 次以上</option></select></div></div>
+<div id="dc"></div><div id="fl"></div>
+<div class="card"><b>食谱推荐</b><p class="note" style="margin:4px 0 8px">输入你需要的热量和营养，生成接近目标的一日食谱。留空的营养素按热量的 25% 蛋白质、50% 碳水、25% 脂肪估算。</p>
+<div class="fld"><label for="rk">热量（千卡）</label><input id="rk" inputmode="decimal"></div>
+<div class="fld"><label for="rp">蛋白质（g，可选）</label><input id="rp" inputmode="decimal"></div>
+<div class="fld"><label for="rc">碳水（g，可选）</label><input id="rc" inputmode="decimal"></div>
+<div class="fld"><label for="rf">脂肪（g，可选）</label><input id="rf" inputmode="decimal"></div>
+<div class="cus"><button class="sm" data-a="ruse" style="flex:1">用我的目标</button><button class="fin" data-a="rgen" style="flex:2;height:44px">生成食谱</button></div>
+<div id="rr" style="margin-top:12px"></div>
+<p class="note" style="margin:8px 0 0">食谱已按你选择的过敏原和忌口替换食材，但不能保证完全不含过敏原，请核对食材标签。分量按目标热量等比例缩放，仅供参考。</p></div>
+<div class="card"><p class="note" style="margin:0">这是通用估算，不能替代医生或营养师的建议。有慢性疾病、怀孕或哺乳期、进食障碍史或正在服药的人，请先咨询专业人士。减脂目标不会低于基础代谢。</p></div></section>
+<section id="pgS" style="display:none"><h1 style="margin-bottom:10px">设置</h1>
+<div class="card" id="acc"></div>
+<div class="card"><b>连接 Supabase</b><p class="note" style="margin:4px 0 8px">填入你的 Supabase 项目网址和公开密钥（anon 或 publishable key），就会从演示模式切换为真账号。绝对不要填 service_role 或 secret 密钥。</p>
+<div class="fld"><label for="sbu">项目网址</label><input id="sbu" placeholder="https://xxxx.supabase.co" autocomplete="off"></div>
+<div class="fld"><label for="sbk">公开密钥</label><input id="sbk" placeholder="anon / publishable key" autocomplete="off"></div>
+<div class="cus"><button class="sm" data-a="sbsave" style="flex:1">保存并启用</button><button class="sm" data-a="sbclr" style="flex:1">改回演示模式</button></div><p class="note" id="sbn" style="margin:8px 0 0"></p></div>
+<div class="card"><div class="fld"><label for="su">重量单位</label><select id="su"><option value="kg">公斤（kg）</option><option value="lb">磅（lb）</option></select></div></div>
+<div class="card"><b>我的数据</b><p class="note">所有数据只保存在这个浏览器里，没有上传到任何服务器。</p>
+<button class="big" style="background:var(--in);color:var(--tx)" data-a="exp">导出数据</button>
+<textarea class="ta" id="ex" readonly style="display:none;margin-top:8px" aria-label="导出的数据"></textarea>
+<p class="note" id="exn"></p>
+<button class="big" style="margin-top:8px;background:var(--in);color:#d33" data-a="del">删除全部数据</button>
+<p class="note" id="dn"></p></div>
+<div class="card"><p class="note" style="margin:0">热量为估算值，仅供参考。训练建议不能替代医生或专业教练。</p></div></section>
+<section id="pgB" style="display:none"><h1 style="margin-bottom:4px">身体数据</h1><p class="note">所有项目都可以不填。数据只保存在你的浏览器里。</p>
+<div class="card"><label class="sub" for="bwt">今日体重（kg）</label><div class="cus" style="margin:6px 0 10px"><input id="bwt" inputmode="decimal" placeholder="例如 70"><button class="sm" data-a="wlog">记录</button></div><div id="wch"></div></div>
+<div class="card"><div class="fld"><label for="bh">身高（cm）</label><input id="bh" inputmode="numeric" data-p="h"></div><div class="fld"><label for="ba">年龄</label><input id="ba" inputmode="numeric" data-p="a"></div><div class="fld"><label for="bs">性别</label><select id="bs" data-p="s"><option value="">不填</option><option>男</option><option>女</option></select></div><div class="fld"><label for="bg">目标</label><select id="bg" data-p="g"><option value="">不填</option><option>增肌</option><option>减脂</option><option>保持</option></select></div><p class="note" id="bmi" style="margin:8px 0 0"></p></div></section>
+</main>
+
+<div class="bar"><div>
+<div class="rest" id="rest">
+<span class="sub">休息</span><span class="t" id="rt">01:30</span>
+<div class="prog"><i id="rp"></i></div>
+<button class="sm" data-a="r-15">−15秒</button><button class="sm" data-a="r+15">＋15秒</button><button class="sm" data-a="rs">跳过</button>
+</div>
+<button class="fin" data-a="fin">结束训练</button>
+</div></div>
+
+<div class="ov" id="ovPick"><div class="sheet"><h2>动作库</h2><input class="q" id="q" type="search" placeholder="搜索动作" aria-label="搜索动作"><div class="chips" id="chips"></div><div id="picks"></div><div class="cus"><input id="cn" placeholder="没找到？输入自定义动作名称" aria-label="自定义动作名称"><button class="sm" data-a="cadd">添加到库</button></div><button class="pick" data-a="close" style="color:var(--mut)">取消</button></div></div>
+
+<div class="pr" id="pr"></div>
+<div class="ov" id="ovAuth"><div class="sheet"><div id="au"></div><button class="pick" data-a="close" style="color:var(--mut);text-align:center">关闭</button></div></div>
+<div class="ov" id="ovFood"><div class="sheet"><h2>添加食物</h2>
+<div id="fsel"></div>
+<input class="q" id="fq" type="search" placeholder="搜索食物" aria-label="搜索食物">
+<div id="fpk"></div>
+<h2 style="font-size:15px;margin-top:14px">没找到？手动输入</h2>
+<div class="fld"><label for="cn2">名称</label><input id="cn2"></div>
+<div class="fld"><label for="ck2">热量（千卡）</label><input id="ck2" inputmode="decimal"></div>
+<div class="fld"><label for="cp2">蛋白质（g）</label><input id="cp2" inputmode="decimal"></div>
+<div class="fld"><label for="cc2">碳水（g）</label><input id="cc2" inputmode="decimal"></div>
+<div class="fld"><label for="cf2">脂肪（g）</label><input id="cf2" inputmode="decimal"></div>
+<button class="fin" data-a="fcust" style="margin-top:8px">添加这一项</button>
+<p class="note" style="margin-top:10px">食物数值为每 100 克的大致参考值，实际因品牌和做法而异。</p>
+<button class="pick" data-a="close" style="color:var(--mut)">关闭</button></div></div>
+<div class="ov" id="ovHist"><div class="sheet"><h2>训练历史</h2><p class="note" id="hs"></p><div id="kcl"></div><div id="an"></div><div id="hl"></div><button class="pick" data-a="close" style="color:var(--mut)">关闭</button></div></div>
+
+<div class="ov" id="ovSum"><div class="sheet"><h2>训练完成</h2>
+<div class="stats"><div><b id="s1">0</b><span>时长（分钟）</span></div><div><b id="s2">0</b><span>完成组数</span></div><div><b id="s3">0</b><span>总训练量（kg）</span></div></div>
+<p class="note">总训练量 = 重量 × 次数，累加所有已完成的组。</p>
+<label class="sub" for="bw">体重（kg，可选）</label><input class="q" id="bw" inputmode="decimal" placeholder="例如 70"><div class="kcal" id="kc"></div><p class="note">热量为估算范围，因人而异，仅供参考。</p><p class="note" id="sn"></p><button class="fin" data-a="save">保存训练</button><button class="pick" data-a="close" style="text-align:center;color:var(--mut)">继续训练</button></div></div>
+
+<script>
+var LIB=[["杠铃卧推","胸","胸大肌为主，复合动作"],["哑铃卧推","胸","活动范围更大"],["上斜哑铃卧推","胸","侧重上胸"],["龙门架夹胸","胸","孤立训练胸部"],["俯卧撑","胸","徒手，可随处练"],["引体向上","背","背阔肌，徒手"],["高位下拉","背","引体向上的器械替代"],["杠铃划船","背","中背部厚度"],["坐姿划船","背","稳定的背部训练"],["硬拉","背","后侧链，全身复合"],["深蹲","腿","股四头肌和臀部"],["腿举","腿","器械，较易上手"],["罗马尼亚硬拉","腿","腘绳肌和臀部"],["保加利亚分腿蹲","腿","单腿，练平衡"],["提踵","腿","小腿"],["肩上推举","肩","三角肌前束和中束"],["哑铃侧平举","肩","侧重肩部宽度"],["面拉","肩","后束和肩部健康"],["哑铃弯举","手臂","肱二头肌"],["锤式弯举","手臂","肱肌和前臂"],["绳索下压","手臂","肱三头肌"],["仰卧臂屈伸","手臂","肱三头肌"],["平板支撑","核心","按时间计，次数填秒数"],["悬垂举腿","核心","下腹和髋屈肌"],["俄罗斯转体","核心","腹斜肌"]];
+function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var ex=ld("wk_ex",[{n:"杠铃卧推",s:[{w:60,r:8,d:0},{w:60,r:8,d:0},{w:60,r:8,d:0}]}]);
+ld("wk_cus",[]).forEach(function(c){LIB.unshift([c,"自定义",""])});
+function calc(){var bw=K(parseFloat($("#bw").value)),n=0;ex.forEach(function(x){x.s.forEach(function(s){if(s.d)n++})});
+if(!n){$("#kc").textContent="完成至少一组后可估算热量。";return}
+if(!(bw>=20&&bw<=300)){$("#kc").textContent="填写体重后显示热量估算。";return}
+sv("wk_bw",bw);var h=Math.min(3,(Date.now()-t0)/3600000);
+$("#kc").textContent="估算消耗约 "+Math.round(3.5*bw*h/10)*10+"–"+Math.round(6*bw*h/10)*10+" 千卡"}
+var bd=ld("wk_body",{h:"",a:"",s:"",g:""}),wl=ld("wk_wlog",[]);
+function tab(t){var w=t==="w";document.querySelector("header").style.display=w?"":"none";$("#list").style.display=w?"":"none";document.querySelector(".big").style.display=w?"":"none";document.querySelector(".bar").style.display=w?"":"none";$("#pgB").style.display=t==="b"?"":"none";$("#pgS").style.display=t==="s"?"":"none";$("#pgD").style.display=t==="d"?"":"none";document.querySelectorAll(".tb").forEach(function(b){b.classList.toggle("on",b.dataset.t===t)});if(t==="b")drawB();if(t==="d")drawD();if(t==="s")drawS()}
+function bmi(){var l=wl.length?wl[wl.length-1].w:0,h=parseFloat(bd.h)/100;$("#bmi").textContent=(l&&h>=1&&h<=2.5)?"BMI "+(l/(h*h)).toFixed(1)+"（仅供参考，不区分肌肉和脂肪，力量训练者可能偏高）":""}
+function drawB(){["h","a","s","g"].forEach(function(k){document.querySelector("[data-p="+k+"]").value=bd[k]});
+$("#bwt").value=wl.length?U(wl[wl.length-1].w):"";bmi();
+if(!wl.length){$("#wch").innerHTML='<p class="note">记录体重后，这里会显示变化曲线。</p>';return}
+var p=wl.slice(-30).map(function(r){return r.w}),mx=Math.max.apply(null,p),mn=Math.min.apply(null,p),n=p.length,W=300,H=90,P=12;
+var xy=p.map(function(w,i){return [P+i*(W-2*P)/Math.max(1,n-1),H-P-(w-mn)/(mx-mn||1)*(H-2*P)]});
+$("#wch").innerHTML='<div class="sub">最近 '+n+' 次：'+U(p[0])+' → '+U(p[n-1])+' '+UN()+'</div><svg viewBox="0 0 300 90" style="width:100%;display:block"><polyline points="'+xy.map(function(q){return q.join(",")}).join(" ")+'" style="fill:none;stroke:var(--ac);stroke-width:2.5"/>'+xy.map(function(q){return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="3.5" style="fill:var(--ac)"/>'}).join("")+'</svg>'}
+var cfg=ld("wk_set",{u:"kg"}),dflag=0;
+function UN(){return cfg.u}
+function U(w){return cfg.u==="lb"?Math.round(w*22.0462)/10:w}
+function K(v){return cfg.u==="lb"?Math.round(v/2.20462*100)/100:v}
+function lab(){var a=document.querySelector("label[for=bwt]"),b=document.querySelector("label[for=bw]"),c=$("#s3").nextElementSibling;if(a)a.textContent="今日体重（"+UN()+"）";if(b)b.textContent="体重（"+UN()+"，可选）";if(c)c.textContent="总训练量（"+UN()+"）"}
+function drawS(){drawAcc();$("#su").value=cfg.u;$("#exn").textContent="";$("#dn").textContent=""}
+document.addEventListener("change",function(e){if(e.target.id==="su"){cfg.u=e.target.value;sv("wk_set",cfg);render();drawS()}});
+function kcr(){var bw=parseFloat(ld("wk_bw",0)),n=0;ex.forEach(function(x){x.s.forEach(function(s){if(s.d)n++})});if(!n||!(bw>=20&&bw<=300))return null;var h=Math.min(3,(Date.now()-t0)/3600000);return [Math.round(3.5*bw*h/10)*10,Math.round(6*bw*h/10)*10]}
+function drawKc(){var h=ld("wk_hist",[]).filter(function(r){return r.kc});
+if(!h.length){$("#kcl").innerHTML='<p class="note">还没有热量记录。填写体重并保存训练后，这里会显示每日消耗。</p>';return}
+var t=new Date();t.setHours(0,0,0,0);var ds=[],lo=0,hi=0,c=0,wd=["日","一","二","三","四","五","六"];
+for(var i=6;i>=0;i--)ds.push({d:new Date(t.getTime()-i*864e5),a:0,b:0});
+h.forEach(function(r){var q=new Date(r.t);q.setHours(0,0,0,0);var k=Math.round((q.getTime()-t.getTime())/864e5)+6;if(k>=0&&k<=6){ds[k].a+=r.kc[0];ds[k].b+=r.kc[1];lo+=r.kc[0];hi+=r.kc[1];c++}});
+var mv=Math.max.apply(null,ds.map(function(x){return (x.a+x.b)/2}))||1;
+$("#kcl").innerHTML='<div class="an"><div class="sub">最近 7 天热量消耗</div><div class="kcal">约 '+lo+'–'+hi+' 千卡</div><div class="sub">训练 '+c+' 次｜柱高为每日估算中间值</div><svg viewBox="0 0 300 80">'+ds.map(function(x,i){var m=(x.a+x.b)/2,bh=m/mv*46;return '<rect x="'+(i*42+4)+'" y="'+(58-bh)+'" width="34" height="'+bh+'" rx="4" style="fill:var(--ok);opacity:'+(i===6?1:.55)+'"/>'+(m?'<text x="'+(i*42+21)+'" y="'+(55-bh)+'" text-anchor="middle" style="fill:var(--mut);font-size:9px">'+Math.round(m)+'</text>':'')+'<text x="'+(i*42+21)+'" y="74" text-anchor="middle" style="fill:var(--mut);font-size:10px">'+(i===6?'今天':'周'+wd[x.d.getDay()])+'</text>'}).join("")+'</svg><p class="note" style="margin:6px 0 0">没有填写体重的训练不计入。热量为估算，仅供参考。</p></div>'}
+function drawD(){tg=null;drawD2();drawFood();drawAvoid()}
+function drawD2(){var el=$("#dc"),w=wl.length?wl[wl.length-1].w:0,h=parseFloat(bd.h),a=parseFloat(bd.a),sx=bd.s,g=bd.g||"保持",af=parseFloat(ld("wk_act",1.55))||1.55;
+$("#act").value=String(af);var miss=[];
+if(!(h>=100&&h<=250))miss.push("身高");if(!(a>=10&&a<=100))miss.push("年龄");if(!sx)miss.push("性别");if(!(w>=20&&w<=300))miss.push("体重");
+if(miss.length){el.innerHTML='<p class="note">请先在“身体数据”页填写：'+miss.join("、")+'。</p>';return}
+if(a<18){el.innerHTML='<p class="note">饮食计划暂不提供给未满 18 岁的用户。未成年人处于生长发育期，请咨询医生或营养师。</p>';return}
+var bmr=10*w+6.25*h-5*a+(sx==="男"?5:-161),tdee=bmr*af,adj=g==="增肌"?1.1:g==="减脂"?0.85:1,kc=Math.max(bmr,tdee*adj),pk=g==="减脂"?2:g==="增肌"?1.8:1.6,
+p=Math.round(w*pk),f=Math.round(kc*0.25/9),c=Math.max(0,Math.round((kc-p*4-f*9)/4)),r=function(x){return Math.round(x/10)*10};
+tg={kc:kc,p:p,c:c,f:f};el.innerHTML='<div class="card"><div class="sub">每日热量目标（估算）</div><div class="kcal" style="font-size:30px">约 '+r(kc*0.95)+'–'+r(kc*1.05)+' 千卡</div><div class="sub">目标：'+g+(bd.g?'':'（未填，按保持计算）')+'｜基础代谢约 '+r(bmr)+'｜维持体重约 '+r(tdee)+' 千卡｜体重 '+U(w)+UN()+'</div></div>'+
+'<div class="card"><div class="stats" style="margin:0 0 8px"><div><b>'+p+'</b><span>蛋白质（g）</span></div><div><b>'+c+'</b><span>碳水（g）</span></div><div><b>'+f+'</b><span>脂肪（g）</span></div></div><div class="sub">按 4 餐平均：每餐约 '+r(kc/4)+' 千卡，蛋白质约 '+Math.round(p/4)+' g</div><p class="note" style="margin:8px 0 0">蛋白质按每公斤体重 '+pk+' g 计算，脂肪约占热量 25%，其余为碳水。增肌在维持量上多约 10%，减脂少约 15%。</p></div>'}
+document.addEventListener("change",function(e){if(e.target.id==="act"){sv("wk_act",parseFloat(e.target.value));drawD()}});
+var FOODS=[["米饭（熟）",130,2.7,28,0.3],["面条（熟）",140,4.5,28,0.8],["燕麦片（干）",380,13,67,7],["全麦面包",250,12,43,3.5],["红薯（熟）",90,2,21,0.1],["土豆（煮）",80,2,18,0.1],["鸡胸肉（熟）",165,31,0,3.6],["瘦牛肉（熟）",200,27,0,10],["猪里脊（熟）",190,27,0,9],["三文鱼（熟）",208,22,0,13],["虾仁（熟）",100,21,1,1.5],["鸡蛋",143,12.6,0.7,9.5],["牛奶（全脂）",61,3.2,4.8,3.3],["希腊酸奶",60,10,3.6,0.4],["豆腐",76,8,1.9,4.8],["西兰花",34,2.8,7,0.4],["生菜",15,1.4,2.9,0.2],["香蕉",89,1.1,23,0.3],["苹果",52,0.3,14,0.2],["牛油果",160,2,9,15],["花生",567,26,16,49],["杏仁",579,21,22,50],["橄榄油",884,0,0,100],["乳清蛋白粉",400,80,8,6],["无糖豆浆",33,2.9,1.2,1.6],["藜麦（熟）",120,4.4,21,1.9],["鹰嘴豆（熟）",164,8.9,27,2.6],["南瓜子",559,30,11,49]],fsel=-1,foods=ld("wk_food",[]),tg=null;
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function drawFoodList(){var q=$("#fq").value.trim();$("#fpk").innerHTML=FOODS.map(function(x,i){return [x,i]}).filter(function(o){return !q||o[0][0].indexOf(q)>-1}).map(function(o){var x=o[0];return '<button class="pick" data-a="fp" data-i="'+o[1]+'">'+x[0]+(bad(x[0])?' <span style="color:#d33">⚠ 含你选择的过敏原或忌口</span>':'')+'<small>每 100 克：'+x[1]+' 千卡｜蛋白质 '+x[2]+' g｜碳水 '+x[3]+' g｜脂肪 '+x[4]+' g</small></button>'}).join('')||'<p class="note">没有找到，可以在下方手动输入。</p>'}
+function prev(){var x=FOODS[fsel],g=parseFloat($("#fg").value)||0;$("#fpv").textContent=Math.round(x[1]*g/100)+" 千卡｜蛋白质 "+(x[2]*g/100).toFixed(1)+" g"}
+function drawFoodSel(){var x=fsel>=0?FOODS[fsel]:null;$("#fsel").innerHTML=x?'<div class="card" style="background:var(--in)"><b>'+x[0]+'</b>'+(bad(x[0])?'<p class="note" style="color:#d33;margin:4px 0">⚠ 这个食物含你选择的过敏原或忌口</p>':'')+'<div class="fld"><label for="fg">克数</label><input id="fg" inputmode="decimal" value="100"></div><div class="sub" id="fpv"></div><button class="fin" data-a="fgo" style="margin-top:8px">添加</button></div>':'';if(x)prev()}
+function drawFood(){var L=[],s={k:0,p:0,c:0,f:0},td=new Date().toDateString();
+foods.forEach(function(x,i){if(new Date(x.t).toDateString()===td){L.push([x,i]);s.k+=x.k;s.p+=x.p;s.c+=x.c;s.f+=x.f}});
+function bar(n,v,g,u){var pc=g?Math.min(100,v/g*100):0;return '<div style="margin:8px 0"><div class="eh" style="margin:0 0 4px"><span>'+n+'</span><span class="sub">'+Math.round(v)+(g?' / '+Math.round(g):'')+u+'</span></div><div class="prog"><i style="width:'+pc+'%"></i></div></div>'}
+var rm;if(tg){var d=tg.kc-s.k;rm=d>=0?'还可摄入约 '+Math.round(d/10)*10+' 千卡，蛋白质还差 '+Math.max(0,Math.round(tg.p-s.p))+' g':'今天已超出热量目标约 '+Math.round(-d/10)*10+' 千卡'}else{rm='填写身体数据后，这里会显示目标和剩余量。'}
+$("#fl").innerHTML='<div class="card"><div class="eh"><b>今日饮食</b><button class="sm" data-a="fadd">＋ 添加食物</button></div>'+bar('热量',s.k,tg&&tg.kc,' 千卡')+bar('蛋白质',s.p,tg&&tg.p,' g')+bar('碳水',s.c,tg&&tg.c,' g')+bar('脂肪',s.f,tg&&tg.f,' g')+'<p class="note" style="margin:6px 0 8px">'+rm+'</p>'+(L.map(function(o){var x=o[0];return '<div class="hx"><b>'+esc(x.n)+'</b> <span class="sub">'+(x.g?x.g+' 克｜':'')+Math.round(x.k)+' 千卡｜蛋白质 '+x.p.toFixed(1)+' g</span> <button class="x" data-a="fdel" data-i="'+o[1]+'">删除</button></div>'}).join('')||'<p class="note" style="margin:0">今天还没有记录。</p>')+'</div>'}
+var PLANS=[
+{n:"经典增肌",m:[["早餐",[["燕麦片（干）",60],["牛奶（全脂）",250],["鸡蛋",100],["香蕉",100]]],["午餐",[["米饭（熟）",250],["鸡胸肉（熟）",150],["西兰花",150],["橄榄油",10]]],["加餐",[["希腊酸奶",200],["杏仁",25]]],["晚餐",[["米饭（熟）",200],["瘦牛肉（熟）",150],["生菜",100],["橄榄油",8]]]]},
+{n:"高蛋白低脂",m:[["早餐",[["全麦面包",80],["鸡蛋",100],["希腊酸奶",150]]],["午餐",[["米饭（熟）",180],["鸡胸肉（熟）",200],["西兰花",200]]],["加餐",[["乳清蛋白粉",30],["苹果",150]]],["晚餐",[["红薯（熟）",250],["虾仁（熟）",200],["生菜",150],["橄榄油",8]]]]},
+{n:"地中海风",m:[["早餐",[["燕麦片（干）",50],["希腊酸奶",200],["香蕉",100]]],["午餐",[["面条（熟）",250],["三文鱼（熟）",150],["西兰花",150]]],["加餐",[["杏仁",25],["苹果",150]]],["晚餐",[["土豆（煮）",300],["豆腐",200],["西兰花",150],["橄榄油",10]]]]},
+{n:"中式家常",m:[["早餐",[["鸡蛋",100],["全麦面包",70],["牛奶（全脂）",250]]],["午餐",[["米饭（熟）",220],["猪里脊（熟）",150],["西兰花",200],["橄榄油",10]]],["加餐",[["香蕉",120],["花生",20]]],["晚餐",[["面条（熟）",250],["豆腐",150],["虾仁（熟）",120],["生菜",100]]]]},
+{n:"植物蛋白为主",m:[["早餐",[["燕麦片（干）",60],["牛奶（全脂）",250],["花生",20]]],["午餐",[["米饭（熟）",220],["豆腐",250],["西兰花",200],["橄榄油",10]]],["加餐",[["希腊酸奶",200],["香蕉",100]]],["晚餐",[["红薯（熟）",250],["豆腐",150],["生菜",100],["乳清蛋白粉",25]]]]},
+{n:"鱼虾轻盈",m:[["早餐",[["全麦面包",80],["鸡蛋",100],["牛油果",60]]],["午餐",[["米饭（熟）",200],["虾仁（熟）",200],["西兰花",200]]],["加餐",[["希腊酸奶",200],["苹果",150]]],["晚餐",[["面条（熟）",200],["三文鱼（熟）",130],["生菜",100]]]]}
+],recs=[],roff=0;
+function fd(n){for(var i=0;i<FOODS.length;i++)if(FOODS[i][0]===n)return FOODS[i];return [n,0,0,0,0]}
+function baseKcal(p){var t=0;p.m.forEach(function(m){m[1].forEach(function(it){t+=fd(it[0])[1]*it[1]/100})});return t}
+function planCalc(p,k){var tot={k:0,p:0,c:0,f:0},ms=p.m.map(function(m){return {n:m[0],it:m[1].map(function(it){var x=fd(it[0]),g=Math.max(5,Math.round(it[1]*k/5)*5);tot.k+=x[1]*g/100;tot.p+=x[2]*g/100;tot.c+=x[3]*g/100;tot.f+=x[4]*g/100;return {n:it[0],g:g,x:x}})}});return {name:p.n,m:ms,t:tot}}
+function genRec(){var kc=parseFloat($("#rk").value);
+if(!(kc>=1000&&kc<=6000)){$("#rr").innerHTML='<p class="note">请输入 1000 到 6000 之间的热量目标。</p>';return}
+var tp=parseFloat($("#rp").value)||kc*0.25/4,tc=parseFloat($("#rc").value)||kc*0.5/4,tf=parseFloat($("#rf").value)||kc*0.25/9;
+recs=PLANS.map(function(p0){var p=adapt(p0);if(!p.m.length)return null;var k=Math.min(1.8,Math.max(0.6,kc/baseKcal(p))),r=planCalc(p,k);r.err=Math.abs(r.t.p-tp)/tp+Math.abs(r.t.c-tc)/tc+Math.abs(r.t.f-tf)/tf+Math.abs(r.t.k-kc)/kc;r.tg={k:kc,p:tp,c:tc,f:tf};r.sub=p.sub;return r}).filter(Boolean).sort(function(a,b){return a.err-b.err});
+roff=0;if(!recs.length){$("#rr").innerHTML='<p class="note">按你选择的过敏原和忌口，内置搭配里没有可用的。可以手动记录食物。</p>';return}drawRec()}
+function drawRec(){var h='<div class="sub" style="margin-bottom:8px">'+(bd.g?'你的目标：'+bd.g+'｜':'')+'按与你目标的接近程度排序，已显示第 '+(roff+1)+'–'+(roff+3)+' 个</div>';
+recs.slice(roff,roff+3).forEach(function(r,j){var t=r.t,g=r.tg,gap=g.p-t.p,hint='';
+if(gap>12)hint='蛋白质约差 '+Math.round(gap)+' g，可再加约 '+Math.round(gap/0.8/5)*5+' g 乳清蛋白粉，或约 '+Math.round(gap/0.31/5)*5+' g 鸡胸肉。';
+else if(gap<-20)hint='蛋白质比目标高约 '+Math.round(-gap)+' g。';
+if(Math.abs(t.k-g.k)/g.k>0.08)hint+=' 热量与目标相差较大，可自行增减主食或油脂。';
+h+='<div class="card" style="background:var(--in)"><div class="eh"><b>'+r.name+'</b><button class="sm" data-a="radd" data-i="'+(roff+j)+'">加入今日饮食</button></div><div class="sub">约 '+Math.round(t.k)+' 千卡｜蛋白质 '+Math.round(t.p)+' g｜碳水 '+Math.round(t.c)+' g｜脂肪 '+Math.round(t.f)+' g</div><div class="sub">目标 '+Math.round(g.k)+' 千卡｜蛋白质 '+Math.round(g.p)+' g｜碳水 '+Math.round(g.c)+' g｜脂肪 '+Math.round(g.f)+' g</div>'+
+r.m.map(function(m){return '<div class="hx"><b>'+m.n+'</b>：'+m.it.map(function(o){return o.n+' '+o.g+'g'}).join('、')+'</div>'}).join('')+(hint?'<p class="note" style="margin:6px 0 0">'+hint+'</p>':'')+(r.sub.length?'<p class="note" style="margin:6px 0 0">已按你的过敏原和忌口调整：'+r.sub.join('、')+'</p>':'')+'</div>'});
+h+='<button class="big" style="background:var(--in)" data-a="rmore">'+(roff?'回到最接近的':'换一批')+'</button>';
+$("#rr").innerHTML=h}
+var AVOID=[["乳制品","过敏原",["牛奶（全脂）","希腊酸奶","乳清蛋白粉"]],["鸡蛋","过敏原",["鸡蛋"]],["花生","过敏原",["花生"]],["坚果","过敏原",["杏仁"]],["大豆","过敏原",["豆腐","无糖豆浆"]],["鱼","过敏原",["三文鱼（熟）"]],["虾蟹","过敏原",["虾仁（熟）"]],["麸质","过敏原",["面条（熟）","全麦面包","燕麦片（干）"]],["不吃猪肉","忌口",["猪里脊（熟）"]],["不吃牛肉","忌口",["瘦牛肉（熟）"]],["不吃鸡肉","忌口",["鸡胸肉（熟）"]],["素食（蛋奶素）","忌口",["鸡胸肉（熟）","瘦牛肉（熟）","猪里脊（熟）","三文鱼（熟）","虾仁（熟）"]]],avoid=ld("wk_avoid",[]);
+var PS=[["鸡胸肉（熟）","p"],["瘦牛肉（熟）","p"],["猪里脊（熟）","p"],["三文鱼（熟）","p"],["虾仁（熟）","p"],["豆腐","p"],["鸡蛋","p"],["鹰嘴豆（熟）","p"]];
+function ps(ex){return PS.filter(function(x){return ex.indexOf(x[0])<0})}
+var SUB={"鸡蛋":[["豆腐","p"],["鹰嘴豆（熟）","p"],["鸡胸肉（熟）","p"]],"牛奶（全脂）":[["无糖豆浆",1],["鹰嘴豆（熟）","p"]],"无糖豆浆":[["牛奶（全脂）",1],["鹰嘴豆（熟）","p"]],"希腊酸奶":[["豆腐","p"],["鸡蛋","p"],["鹰嘴豆（熟）","p"]],"乳清蛋白粉":[["鸡胸肉（熟）","p"],["豆腐","p"],["鸡蛋","p"],["鹰嘴豆（熟）","p"]],"花生":[["南瓜子","k"],["杏仁","k"]],"杏仁":[["南瓜子","k"],["花生","k"]],"三文鱼（熟）":ps(["三文鱼（熟）"]),"虾仁（熟）":ps(["虾仁（熟）"]),"鸡胸肉（熟）":ps(["鸡胸肉（熟）"]),"瘦牛肉（熟）":ps(["瘦牛肉（熟）"]),"猪里脊（熟）":ps(["猪里脊（熟）"]),"豆腐":[["鸡蛋","p"],["鸡胸肉（熟）","p"],["鹰嘴豆（熟）","p"],["瘦牛肉（熟）","p"]],"面条（熟）":[["米饭（熟）","k"],["藜麦（熟）","k"],["红薯（熟）","k"]],"全麦面包":[["红薯（熟）","k"],["米饭（熟）","k"],["藜麦（熟）","k"]],"燕麦片（干）":[["米饭（熟）","k"],["藜麦（熟）","k"],["红薯（熟）","k"]]};
+function bad(n){return AVOID.some(function(a){return avoid.indexOf(a[0])>-1&&a[2].indexOf(n)>-1})}
+function adapt(p){var sub=[],ms=[];function add(t){if(sub.indexOf(t)<0)sub.push(t)}
+p.m.forEach(function(m){var its=[];m[1].forEach(function(it){var n=it[0],g=it[1];if(!bad(n)){its.push([n,g]);return}
+var old=fd(n),alts=SUB[n]||[],done=false;
+for(var i=0;i<alts.length&&!done;i++){var c=alts[i],cn=c[0];if(bad(cn))continue;var nf=fd(cn),ng=typeof c[1]==="number"?g*c[1]:(c[1]==="p"?g*old[2]/nf[2]:g*old[1]/nf[1]);ng=Math.max(g*0.3,Math.min(g*4,ng));its.push([cn,Math.round(ng/5)*5||5]);add(n+"→"+cn);done=true}
+if(!done)add(n+"（已去掉）")});
+if(its.length)ms.push([m[0],its])});
+return {n:p.n,m:ms,sub:sub}}
+function drawAvoid(){[["av1","过敏原"],["av2","忌口"]].forEach(function(g){var el=$("#"+g[0]);if(el)el.innerHTML=AVOID.filter(function(a){return a[1]===g[1]}).map(function(a){return '<button class="chip'+(avoid.indexOf(a[0])>-1?' on':'')+'" data-a="av" data-v="'+a[0]+'">'+a[0]+'</button>'}).join('')})}
+var AC=ld("wk_sbcfg",null),sb=null,acct=null,av3="in",aflag=0;
+function demoOn(){return !(AC&&AC.url&&AC.key)}
+function modeLabel(){return demoOn()?"演示模式":"已连接 Supabase"}
+function curUser(){return demoOn()?ld("wk_sess",null):acct}
+function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ("0"+b.toString(16)).slice(-2)}).join("")}
+function pbk(pw,salt){var enc=new TextEncoder();return crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]).then(function(k){return crypto.subtle.deriveBits({name:"PBKDF2",salt:enc.encode(salt),iterations:100000,hash:"SHA-256"},k,256)}).then(hex)}
+function newSalt(){return hex(crypto.getRandomValues(new Uint8Array(16)))}
+var AUTH_D={
+signUp:function(e,p,meta){if(ld("wk_acc",null))return Promise.resolve({ok:false,msg:"演示模式只能保存一个账号。请先登录，或删除现有账号。"});var salt=newSalt();return pbk(p,salt).then(function(h){sv("wk_acc",{email:e.toLowerCase(),salt:salt,hash:h,meta:meta,t:Date.now()});sv("wk_sess",{email:e.toLowerCase()});return {ok:true,session:true,msg:"注册成功，已登录（演示模式）。"}})},
+signIn:function(e,p){var acc=ld("wk_acc",null),bad={ok:false,msg:"邮箱或密码不正确。"};if(!acc||acc.email!==e.toLowerCase())return pbk(p,"x").then(function(){return bad});return pbk(p,acc.salt).then(function(h){if(h===acc.hash){sv("wk_sess",{email:acc.email});return {ok:true,msg:"登录成功。"}}return bad})},
+signOut:function(){try{localStorage.removeItem("wk_sess")}catch(x){}return Promise.resolve({ok:true})},
+reset:function(){return Promise.resolve({ok:true,msg:"演示模式无法发送邮件，也不能找回密码。忘记密码时，只能删除这个本地账号后重新注册。"})},
+change:function(e,po,p){var acc=ld("wk_acc",null);if(!acc)return Promise.resolve({ok:false,msg:"没有账号。"});return pbk(po,acc.salt).then(function(h){if(h!==acc.hash)return {ok:false,msg:"当前密码不正确。"};var salt=newSalt();return pbk(p,salt).then(function(h2){acc.salt=salt;acc.hash=h2;sv("wk_acc",acc);return {ok:true,msg:"密码已修改。"}})})},
+recover:function(){return Promise.resolve({ok:false,msg:"演示模式不支持。"})},
+del:function(){try{localStorage.removeItem("wk_acc");localStorage.removeItem("wk_sess")}catch(x){}return Promise.resolve({ok:true,msg:"账号已删除。本设备上的训练数据没有删除，可在下方“删除全部数据”里清除。"})}};
+function loc(){return location.origin+location.pathname}
+function loadSb(){return new Promise(function(res,rej){if(sb)return res(sb);
+function mk(){try{sb=window.supabase.createClient(AC.url,AC.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+sb.auth.onAuthStateChange(function(ev,s){acct=s&&s.user?{email:s.user.email}:null;if(ev==="PASSWORD_RECOVERY"){av3="rc";drawAuth();$("#ovAuth").classList.add("show")}drawAcc()});
+sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;acct=s&&s.user?{email:s.user.email}:null;drawAcc()});res(sb)}catch(x){rej(x)}}
+if(window.supabase&&window.supabase.createClient){mk();return}
+var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";sc.onload=mk;sc.onerror=function(){rej(new Error("load"))};document.head.appendChild(sc)})}
+var DBG=true;
+function sErr(er,def){var t=(er&&(er.message||""))+"",c=er&&er.status;if(c===429||/rate|too many|seconds/i.test(t))return "操作太频繁，请稍后再试。";return def+(DBG?" [调试："+(c||"")+" "+((er&&er.code)||"")+" "+t.slice(0,120)+"]":"")}
+var AUTH_S={
+signUp:function(e,p,meta){return loadSb().then(function(c){return c.auth.signUp({email:e,password:p,options:{data:meta,emailRedirectTo:loc()}})}).then(function(r){if(r.error)return {ok:false,msg:sErr(r.error,"注册失败，请检查邮箱和密码后重试。")};if(r.data&&r.data.session)return {ok:true,session:true,msg:"注册成功，已登录。"};return {ok:true,msg:"已发送验证邮件。请点击邮件里的链接，再回来登录。"}})},
+signIn:function(e,p){return loadSb().then(function(c){return c.auth.signInWithPassword({email:e,password:p})}).then(function(r){return r.error?{ok:false,msg:sErr(r.error,"邮箱或密码不正确，或邮箱还没有验证。")}:{ok:true,msg:"登录成功。"}})},
+signOut:function(){return loadSb().then(function(c){return c.auth.signOut()}).then(function(){acct=null;return {ok:true}}).catch(function(){acct=null;return {ok:true}})},
+reset:function(e){return loadSb().then(function(c){return c.auth.resetPasswordForEmail(e,{redirectTo:loc()})}).then(function(r){var m=r&&r.error?sErr(r.error,""):"";return m?{ok:false,msg:m}:{ok:true,msg:"如果这个邮箱已注册，会收到一封重置密码的邮件。"}})},
+change:function(e,po,p){return loadSb().then(function(c){return c.auth.signInWithPassword({email:e,password:po}).then(function(r){if(r.error)return {ok:false,msg:"当前密码不正确。"};return c.auth.updateUser({password:p}).then(function(u){return u.error?{ok:false,msg:sErr(u.error,"修改失败，新密码可能不符合要求。")}:{ok:true,msg:"密码已修改。"}})})})},
+recover:function(p){return loadSb().then(function(c){return c.auth.updateUser({password:p})}).then(function(u){return u.error?{ok:false,msg:sErr(u.error,"设置失败，链接可能已过期，请重新申请重置邮件。")}:{ok:true,msg:"新密码已设置。"}})},
+del:function(){return loadSb().then(function(c){return c.rpc("delete_my_account").then(function(r){if(r.error)return {ok:false,msg:"删除失败：服务器上还没有配置删除函数，请按 supabase-setup.md 里的 SQL 创建。"};return c.auth.signOut().then(function(){acct=null;return {ok:true,msg:"账号已删除。"}})})})}};
+function A(){return demoOn()?AUTH_D:AUTH_S}
+function fld(id,l,t,ac){return '<div class="fld"><label for="'+id+'">'+l+'</label><input id="'+id+'" type="'+t+'" autocomplete="'+ac+'"></div>'}
+function chk(id,t){return '<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px"><input type="checkbox" id="'+id+'" style="width:20px;height:20px;flex:none;margin-top:1px"><span>'+t+'</span></label>'}
+function drawAuth(){var v=av3,h='',B=function(t){return '<button class="fin" data-a="asub" style="margin-top:8px">'+t+'</button>'},L=function(t,w){return '<button class="pick" data-a="aopen" data-v="'+w+'" style="text-align:center;color:var(--ac)">'+t+'</button>'};
+if(v==="in")h='<h2>登录</h2>'+fld("ae","邮箱","email","email")+fld("ap","密码","password","current-password")+B("登录")+L("忘记密码？","fg")+L("没有账号？注册","up");
+else if(v==="up")h='<h2>注册</h2>'+fld("ae","邮箱","email","email")+fld("ap","密码","password","new-password")+fld("ap2","确认密码","password","new-password")+'<p class="note" style="margin:6px 0">密码至少 8 位，需要同时包含字母和数字。</p>'+chk("ac1","我已阅读并同意隐私政策和用户协议（正式版上线前补充）")+chk("ac2","我已年满 18 岁")+B("注册")+L("已有账号？登录","in");
+else if(v==="fg")h='<h2>找回密码</h2>'+fld("ae","邮箱","email","email")+B("发送重置邮件")+L("返回登录","in");
+else if(v==="pw")h='<h2>修改密码</h2>'+fld("ao","当前密码","password","current-password")+fld("ap","新密码","password","new-password")+fld("ap2","确认新密码","password","new-password")+B("修改密码");
+else h='<h2>设置新密码</h2>'+fld("ap","新密码","password","new-password")+fld("ap2","确认新密码","password","new-password")+B("保存新密码");
+$("#au").innerHTML=(demoOn()?'<p class="note" style="margin:0 0 8px">演示模式：账号只保存在这个浏览器里，不是真正的安全登录。</p>':'')+h+'<p class="note" id="am" style="margin:8px 0"></p>'}
+function msg(t,ok){var m=$("#am");if(m){m.textContent=t;m.style.color=ok?"var(--ok)":"#d33"}}
+function vEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)}
+function vPw(p,e){if(p.length<8)return "密码至少 8 位。";if(!/[A-Za-z]/.test(p)||!/\d/.test(p))return "密码需要同时包含字母和数字。";if(e&&p.toLowerCase()===e.toLowerCase())return "密码不能和邮箱相同。";return ""}
+function run(pr,after){var b=document.querySelector('[data-a="asub"]');if(b)b.disabled=true;pr.then(function(r){if(b)b.disabled=false;msg(r.msg||"",r.ok);if(r.ok&&after)after(r)}).catch(function(x){if(b)b.disabled=false;msg("出了点问题，请稍后再试。"+(DBG?" [调试："+(x&&x.message||x)+"]":""))})}
+function shut(){setTimeout(function(){$("#ovAuth").classList.remove("show");drawAcc()},700)}
+function submitAuth(){var v=av3,E=function(i){var x=$("#"+i);return x?x.value:""},e=E("ae").trim(),p=E("ap"),p2=E("ap2"),po=E("ao"),u=curUser();
+if(v==="in"){if(!vEmail(e)||!p)return msg("请输入邮箱和密码。");run(A().signIn(e,p),shut)}
+else if(v==="up"){if(!vEmail(e))return msg("请输入有效的邮箱。");var pe=vPw(p,e);if(pe)return msg(pe);if(p!==p2)return msg("两次输入的密码不一致。");if(!$("#ac1").checked||!$("#ac2").checked)return msg("请勾选同意条款，并确认已年满 18 岁。");
+run(A().signUp(e,p,{consent_at:new Date().toISOString(),terms:"draft-v0",age18:true}),function(r){if(r.session)shut()})}
+else if(v==="fg"){if(!vEmail(e))return msg("请输入有效的邮箱。");run(A().reset(e))}
+else if(v==="pw"){if(!u)return msg("请先登录。");if(!po)return msg("请输入当前密码。");var pe2=vPw(p,u.email);if(pe2)return msg(pe2);if(p!==p2)return msg("两次输入的新密码不一致。");run(A().change(u.email,po,p),shut)}
+else{var pe3=vPw(p,"");if(pe3)return msg(pe3);if(p!==p2)return msg("两次输入的密码不一致。");run(A().recover(p),shut)}}
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.closest&&e.target.closest("#au"))submitAuth()});
+function drawAcc(){var el=$("#acc");if(!el)return;var u=curUser();
+el.innerHTML='<div class="eh"><b>账号</b><span class="sub">'+modeLabel()+'</span></div>'+
+(u?'<div style="margin:6px 0 10px">'+esc(u.email)+'</div><div class="cus" style="flex-wrap:wrap"><button class="sm" data-a="aopen" data-v="pw">修改密码</button><button class="sm" data-a="alogout">退出登录</button><button class="sm" data-a="adel" style="color:#d33">删除账号</button></div>':'<p class="note" style="margin:6px 0 10px">未登录。云端同步还没有做，登录目前只用于账号流程。</p><div class="cus"><button class="fin" data-a="aopen" data-v="in" style="height:44px">登录</button><button class="sm" data-a="aopen" data-v="up" style="flex:none">注册</button></div>')+
+'<p class="note" id="acm" style="margin:8px 0 0"></p>'+(demoOn()?'<p class="note" style="margin:6px 0 0">演示模式：账号只保存在这个浏览器里，不是安全的真登录，也不能找回密码。连接下面的 Supabase 后才是真账号。</p>':'')}
+function saveSb(){var u=$("#sbu").value.trim(),k=$("#sbk").value.trim(),n=$("#sbn");
+if(!/^https:\/\/[^\s\/]+$/.test(u.replace(/\/+$/,""))){n.textContent="项目网址应以 https:// 开头，例如 https://xxxx.supabase.co。";return}
+if(!k){n.textContent="请填写公开密钥。";return}
+if(/^sb_secret_/.test(k)){n.textContent="这是 secret 密钥，不能放在前端。请换成 publishable 或 anon 密钥。";return}
+try{var q=k.split(".");if(q.length===3){var pl=JSON.parse(atob(q[1].replace(/-/g,"+").replace(/_/g,"/")));if(pl.role&&pl.role!=="anon"){n.textContent="这个密钥的角色是 "+pl.role+"，不能放在前端。请换成 anon 密钥。";return}}}catch(x){}
+AC={url:u.replace(/\/+$/,""),key:k};sv("wk_sbcfg",AC);sb=null;acct=null;$("#sbk").value="";n.textContent="已保存，正在连接…";
+loadSb().then(function(){n.textContent="已启用 Supabase。可以用上面的注册和登录测试。";drawAcc()}).catch(function(){n.textContent="无法加载 Supabase。这个页面的运行环境可能不允许连接外部服务，真正使用时需要放在你自己的网页或 app 里。"})}
+if(!demoOn())loadSb().catch(function(){});
+var sel="";
+function prChk(i,s){if(!s.d)return;var best=0;ld("wk_hist",[]).forEach(function(r){r.ex.forEach(function(x){if(x.n===ex[i].n)x.s.forEach(function(q){if(q.w>best)best=q.w})})});if(best&&s.w>best){var p=$("#pr");p.textContent="新纪录！"+ex[i].n+" "+U(s.w)+UN();p.style.display="block";setTimeout(function(){p.style.display="none"},2500)}}
+function drawAn(){var h=ld("wk_hist",[]).slice().reverse(),names=[];
+h.forEach(function(r){r.ex.forEach(function(x){if(names.indexOf(x.n)<0)names.push(x.n)})});
+if(!names.length){$("#an").innerHTML="";return}
+if(names.indexOf(sel)<0)sel=names[0];
+var pts=[];h.forEach(function(r){r.ex.forEach(function(x){if(x.n===sel)pts.push(Math.max.apply(null,x.s.map(function(s){return s.w})))})});
+var mx=Math.max.apply(null,pts),mn=Math.min.apply(null,pts),W=300,H=100,P=14,n=pts.length;
+var xy=pts.map(function(w,i){return [P+i*(W-2*P)/Math.max(1,n-1),H-P-(w-mn)/(mx-mn||1)*(H-2*P)]});
+var wk=[0,0,0,0,0,0],now=Date.now();h.forEach(function(r){var k=Math.floor((now-r.t)/6048e5);if(k<6)wk[5-k]+=r.v});
+var mv=Math.max.apply(null,wk)||1;
+$("#an").innerHTML='<div class="an"><select id="sel" aria-label="选择动作">'+names.map(function(m){return '<option'+(m===sel?' selected':'')+'>'+m+'</option>'}).join("")+'</select>'+
+'<div class="sub">最高重量 '+U(mx)+UN()+'｜共 '+n+' 次记录</div>'+
+'<svg viewBox="0 0 300 100"><polyline points="'+xy.map(function(p){return p.join(",")}).join(" ")+'" style="fill:none;stroke:var(--ac);stroke-width:2.5"/>'+xy.map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4" style="fill:var(--ac)"/>'}).join("")+'</svg>'+
+'<div class="sub" style="margin-top:8px">每周总训练量（'+UN()+'），最近 6 周</div>'+
+'<svg viewBox="0 0 300 80">'+wk.map(function(v,i){var bh=v/mv*56;return '<rect x="'+(i*50+8)+'" y="'+(60-bh)+'" width="34" height="'+bh+'" rx="4" style="fill:var(--ac);opacity:'+(i===5?1:.5)+'"/><text x="'+(i*50+25)+'" y="76" text-anchor="middle" style="fill:var(--mut);font-size:10px">'+(i===5?'本周':(5-i)+'周前')+'</text>'}).join("")+'</svg></div>'}
+document.addEventListener("change",function(e){if(e.target.id==="sel"){sel=e.target.value;drawAn()}});
+function drawHist(){var h=ld("wk_hist",[]),now=new Date(),days={};drawAn();drawKc();
+h.forEach(function(r){var d=new Date(r.t);if(d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear())days[d.getDate()]=1});
+$("#hs").textContent="本月训练 "+Object.keys(days).length+" 天，累计 "+h.length+" 次";
+$("#hl").innerHTML=h.map(function(r,i){var d=new Date(r.t);return '<details class="hi"><summary><b>'+(d.getMonth()+1)+'月'+d.getDate()+'日</b> <span class="sub">'+r.min+'分钟｜'+r.n+'组｜'+(r.kc?r.kc[0]+'–'+r.kc[1]+'千卡｜':'')+Math.round(U(r.v)).toLocaleString()+UN()+'</span></summary>'+r.ex.map(function(x){return '<div class="hx"><b>'+x.n+'</b><br>'+x.s.map(function(s){return U(s.w)+UN()+'×'+s.r}).join('，')+'</div>'}).join("")+'<button class="x" data-a="hd" data-i="'+i+'">删除这次记录</button></details>'}).join("")||'<p class="note">还没有记录。完成训练并点“保存训练”后，会显示在这里。</p>'}
+var t0=ld("wk_t0",Date.now()),rest=0,restTot=90;sv("wk_t0",t0);
+var $=function(s){return document.querySelector(s)};
+function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+var d=new Date();$("#date").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日";
+var grp="全部";
+function drawPicks(){var q=$("#q").value.trim();
+$("#chips").innerHTML=["全部","胸","背","腿","肩","手臂","核心","自定义"].map(function(g){return '<button class="chip'+(g===grp?' on':'')+'" data-a="grp" data-g="'+g+'">'+g+'</button>'}).join("");
+$("#picks").innerHTML=LIB.filter(function(x){return (grp==="全部"||x[1]===grp)&&(!q||x[0].indexOf(q)>-1)}).map(function(x){return '<button class="pick" data-a="pick" data-n="'+x[0]+'">'+x[0]+'<small>'+x[1]+(x[2]?'｜'+x[2]:'')+'</small></button>'}).join("")||'<p class="note">没有找到。可以在下方输入名称，添加为自定义动作。</p>'}
+function render(){lab();
+$("#list").innerHTML=ex.map(function(e,i){
+return '<section class="card"><div class="eh"><b>'+e.n+'</b><button class="x" data-a="rm" data-i="'+i+'">移除</button></div>'+
+'<div class="row h"><span>组</span><span>重量（'+UN()+'）</span><span>次数</span><span>完成</span></div>'+
+e.s.map(function(s,j){return '<div class="row'+(s.d?' on':'')+'"><span>'+(j+1)+'</span>'+
+'<input inputmode="decimal" aria-label="重量" value="'+U(s.w)+'" data-a="w" data-i="'+i+'" data-j="'+j+'">'+
+'<input inputmode="numeric" aria-label="次数" value="'+s.r+'" data-a="r" data-i="'+i+'" data-j="'+j+'">'+
+'<button class="ck" aria-label="完成" data-a="ck" data-i="'+i+'" data-j="'+j+'">✓</button></div>'}).join("")+
+'<button class="add" data-a="as" data-i="'+i+'">＋ 添加一组</button></section>'}).join("");
+}
+function startRest(){rest=restTot=90;showRest()}
+function showRest(){$("#rest").classList.toggle("show",rest>0);$("#rt").textContent=fmt(rest);$("#rp").style.width=(restTot?(restTot-rest)/restTot*100:0)+"%"}
+document.addEventListener("input",function(e){var t=e.target,a=t.dataset.a;if(t.id==="q"){drawPicks();return}if(t.id==="fq"){drawFoodList();return}if(t.id==="fg"){prev();return}if(t.id==="bw"){calc();return}if(t.dataset.p){bd[t.dataset.p]=t.value;sv("wk_body",bd);bmi();return}if(a==="w"||a==="r"){ex[t.dataset.i].s[t.dataset.j][a]=a==="w"?K(parseFloat(t.value)||0):(parseFloat(t.value)||0)}});
+document.addEventListener("click",function(e){
+var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,i=+b.dataset.i,j=+b.dataset.j;
+if(a==="ck"){var s=ex[i].s[j];s.d=s.d?0:1;render();prChk(i,s);if(s.d)startRest();else{rest=0;showRest()}}
+else if(a==="as"){var l=ex[i].s[ex[i].s.length-1]||{w:0,r:0};ex[i].s.push({w:l.w,r:l.r,d:0});render()}
+else if(a==="rm"){ex.splice(i,1);render()}
+else if(a==="open"){drawPicks();$("#ovPick").classList.add("show")}else if(a==="grp"){grp=b.dataset.g;drawPicks()}else if(a==="cadd"){var nm=$("#cn").value.trim();if(nm){LIB.unshift([nm,"自定义",""]);var cs=ld("wk_cus",[]);cs.unshift(nm);sv("wk_cus",cs);$("#cn").value="";grp="自定义";drawPicks()}}
+else if(a==="pick"){ex.push({n:b.dataset.n,s:[{w:0,r:0,d:0}]});$("#ovPick").classList.remove("show");render()}
+else if(a==="exp"){var dump={};["wk_ex","wk_t0","wk_cus","wk_hist","wk_bw","wk_body","wk_wlog","wk_set","wk_act","wk_food","wk_avoid"].forEach(function(k){dump[k]=ld(k,null)});var tx=JSON.stringify(dump,null,1),ta=$("#ex");ta.value=tx;ta.style.display="block";ta.select();$("#exn").textContent="数据已显示在上方，请全选后复制，保存到备忘录或文件。";try{navigator.clipboard.writeText(tx).then(function(){$("#exn").textContent="已复制到剪贴板，可直接粘贴保存。"},function(){})}catch(err){}}
+else if(a==="del"){if(!dflag){dflag=1;b.textContent="再点一次确认删除";setTimeout(function(){dflag=0;b.textContent="删除全部数据"},4000)}else{dflag=0;b.textContent="删除全部数据";["wk_ex","wk_cus","wk_hist","wk_bw","wk_body","wk_wlog","wk_set","wk_act","wk_food","wk_avoid"].forEach(function(k){try{localStorage.removeItem(k)}catch(err){}});foods=[];avoid=[];ex=[];wl=[];bd={h:"",a:"",s:"",g:""};cfg={u:"kg"};LIB=LIB.filter(function(x){return x[1]!=="自定义"});t0=Date.now();sv("wk_t0",t0);rest=0;showRest();render();drawS();$("#dn").textContent="已删除全部数据。"}}
+else if(a==="tab"){tab(b.dataset.t)}else if(a==="aopen"){av3=b.dataset.v;drawAuth();$("#ovAuth").classList.add("show")}
+else if(a==="asub"){submitAuth()}
+else if(a==="alogout"){A().signOut().then(function(){drawAcc()})}
+else if(a==="adel"){if(!aflag){aflag=1;b.textContent="再点一次确认删除账号";setTimeout(function(){aflag=0;drawAcc()},4000)}else{aflag=0;A().del().then(function(r){drawAcc();$("#acm").textContent=r.msg||""}).catch(function(){drawAcc();$("#acm").textContent="删除失败，请稍后再试。"})}}
+else if(a==="sbsave"){saveSb()}
+else if(a==="sbclr"){try{localStorage.removeItem("wk_sbcfg")}catch(x){}AC=null;sb=null;acct=null;$("#sbn").textContent="已改回演示模式。";drawAcc()}
+else if(a==="av"){var v2=b.dataset.v,ix=avoid.indexOf(v2);if(ix>-1)avoid.splice(ix,1);else avoid.push(v2);sv("wk_avoid",avoid);drawAvoid();if(recs.length)genRec()}
+else if(a==="ruse"){if(tg){$("#rk").value=Math.round(tg.kc);$("#rp").value=tg.p;$("#rc").value=tg.c;$("#rf").value=tg.f;genRec()}else{$("#rr").innerHTML='<p class="note">请先在“身体数据”页填写身高、年龄、性别和体重，或直接手动输入。</p>'}}
+else if(a==="rgen"){genRec()}
+else if(a==="rmore"){roff=roff?0:3;drawRec()}
+else if(a==="radd"){var rp=recs[i];if(rp&&!b.disabled){rp.m.forEach(function(m){m.it.forEach(function(o){foods.push({t:Date.now(),n:o.n,g:o.g,k:o.x[1]*o.g/100,p:o.x[2]*o.g/100,c:o.x[3]*o.g/100,f:o.x[4]*o.g/100})})});sv("wk_food",foods);drawFood();b.disabled=true;b.textContent="已加入"}}
+else if(a==="fadd"){fsel=-1;drawFoodSel();drawFoodList();$("#ovFood").classList.add("show")}
+else if(a==="fp"){fsel=i;drawFoodSel()}
+else if(a==="fgo"){var fg=parseFloat($("#fg").value),fx=FOODS[fsel];if(fx&&fg>0&&fg<=5000){foods.push({t:Date.now(),n:fx[0],g:fg,k:fx[1]*fg/100,p:fx[2]*fg/100,c:fx[3]*fg/100,f:fx[4]*fg/100});sv("wk_food",foods);fsel=-1;$("#ovFood").classList.remove("show");drawFood()}}
+else if(a==="fcust"){var cn=$("#cn2").value.trim()||"自定义",ck=parseFloat($("#ck2").value);if(ck>=0&&ck<=5000){foods.push({t:Date.now(),n:cn,g:0,k:ck,p:parseFloat($("#cp2").value)||0,c:parseFloat($("#cc2").value)||0,f:parseFloat($("#cf2").value)||0});sv("wk_food",foods);["cn2","ck2","cp2","cc2","cf2"].forEach(function(id){$("#"+id).value=""});$("#ovFood").classList.remove("show");drawFood()}}
+else if(a==="fdel"){foods.splice(i,1);sv("wk_food",foods);drawFood()}
+else if(a==="wlog"){var wv=K(parseFloat($("#bwt").value));if(wv>=20&&wv<=300){var dy=new Date().toDateString();if(wl.length&&new Date(wl[wl.length-1].t).toDateString()===dy)wl[wl.length-1].w=wv;else wl.push({t:Date.now(),w:wv});sv("wk_wlog",wl);sv("wk_bw",wv);drawB()}}else if(a==="hist"){drawHist();$("#ovHist").classList.add("show")}
+else if(a==="hd"){var hh=ld("wk_hist",[]);hh.splice(i,1);sv("wk_hist",hh);drawHist()}
+else if(a==="save"){var rec={t:Date.now(),min:Math.round((Date.now()-t0)/60000),n:0,v:0,ex:[]};rec.kc=kcr();
+ex.forEach(function(x){var ds=x.s.filter(function(s){return s.d});if(ds.length){rec.ex.push({n:x.n,s:ds});ds.forEach(function(s){rec.n++;rec.v+=s.w*s.r})}});
+if(!rec.n){$("#sn").textContent="还没有完成的组。先点 ✓ 记录，再保存。"}
+else{var hs=ld("wk_hist",[]);hs.unshift(rec);sv("wk_hist",hs);ex=[];t0=Date.now();sv("wk_ex",ex);sv("wk_t0",t0);rest=0;showRest();render();$("#sn").textContent="";$("#ovSum").classList.remove("show");drawHist();$("#ovHist").classList.add("show")}}
+else if(a==="close"){$("#ovAuth").classList.remove("show");$("#ovFood").classList.remove("show");$("#ovHist").classList.remove("show");$("#ovPick").classList.remove("show");$("#ovSum").classList.remove("show")}
+else if(a==="r+15"){rest+=15;restTot+=15;showRest()}
+else if(a==="r-15"){rest=Math.max(0,rest-15);showRest()}
+else if(a==="rs"){rest=0;showRest()}
+else if(a==="fin"){var n=0,v=0;ex.forEach(function(x){x.s.forEach(function(s){if(s.d){n++;v+=s.w*s.r}})});
+$("#s1").textContent=Math.round((Date.now()-t0)/60000);$("#s2").textContent=n;$("#bw").value=U(ld("wk_bw",0))||"";calc();$("#s3").textContent=Math.round(U(v)).toLocaleString();$("#ovSum").classList.add("show")}
+});
+setInterval(function(){sv("wk_ex",ex);$("#clock").textContent=fmt(Math.floor((Date.now()-t0)/1000));if(rest>0){rest--;showRest()}},1000);
+render();
+</script>
+</body>
+</html>
