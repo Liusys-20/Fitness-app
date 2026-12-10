@@ -101,7 +101,7 @@ h1{font-size:22px;margin:0;font-weight:700}
 <div class="fld"><label for="sbk">公开密钥</label><input id="sbk" placeholder="anon / publishable key" autocomplete="off"></div>
 <div class="cus"><button class="sm" data-a="sbsave" style="flex:1">保存并启用</button><button class="sm" data-a="sbclr" style="flex:1">改回演示模式</button></div><p class="note" id="sbn" style="margin:8px 0 0"></p></div>
 <div class="card"><div class="fld"><label for="su">重量单位</label><select id="su"><option value="kg">公斤（kg）</option><option value="lb">磅（lb）</option></select></div></div>
-<div class="card"><b>我的数据</b><p class="note">所有数据只保存在这个浏览器里，没有上传到任何服务器。</p>
+<div class="card"><b>我的数据</b><p class="note">数据默认只保存在这个浏览器里。登录后在上方开启“云同步”，才会保存到你的云端账号。</p>
 <button class="big" style="background:var(--in);color:var(--tx)" data-a="exp">导出数据</button>
 <textarea class="ta" id="ex" readonly style="display:none;margin-top:8px" aria-label="导出的数据"></textarea>
 <p class="note" id="exn"></p>
@@ -149,7 +149,8 @@ h1{font-size:22px;margin:0;font-weight:700}
 <script>
 var LIB=[["杠铃卧推","胸","胸大肌为主，复合动作"],["哑铃卧推","胸","活动范围更大"],["上斜哑铃卧推","胸","侧重上胸"],["龙门架夹胸","胸","孤立训练胸部"],["俯卧撑","胸","徒手，可随处练"],["引体向上","背","背阔肌，徒手"],["高位下拉","背","引体向上的器械替代"],["杠铃划船","背","中背部厚度"],["坐姿划船","背","稳定的背部训练"],["硬拉","背","后侧链，全身复合"],["深蹲","腿","股四头肌和臀部"],["腿举","腿","器械，较易上手"],["罗马尼亚硬拉","腿","腘绳肌和臀部"],["保加利亚分腿蹲","腿","单腿，练平衡"],["提踵","腿","小腿"],["肩上推举","肩","三角肌前束和中束"],["哑铃侧平举","肩","侧重肩部宽度"],["面拉","肩","后束和肩部健康"],["哑铃弯举","手臂","肱二头肌"],["锤式弯举","手臂","肱肌和前臂"],["绳索下压","手臂","肱三头肌"],["仰卧臂屈伸","手臂","肱三头肌"],["平板支撑","核心","按时间计，次数填秒数"],["悬垂举腿","核心","下腹和髋屈肌"],["俄罗斯转体","核心","腹斜肌"]];
 function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var SK=["wk_ex","wk_t0","wk_cus","wk_hist","wk_bw","wk_body","wk_wlog","wk_set","wk_act","wk_food","wk_avoid"],HALT=0;
+function sv(k,v){try{var s=JSON.stringify(v),sy=SK.indexOf(k)>-1;if(sy&&HALT)return;var ch=sy&&localStorage.getItem(k)!==s;localStorage.setItem(k,s);if(ch)markDirty()}catch(e){}}
 var ex=ld("wk_ex",[{n:"杠铃卧推",s:[{w:60,r:8,d:0},{w:60,r:8,d:0},{w:60,r:8,d:0}]}]);
 ld("wk_cus",[]).forEach(function(c){LIB.unshift([c,"自定义",""])});
 function calc(){var bw=K(parseFloat($("#bw").value)),n=0;ex.forEach(function(x){x.s.forEach(function(s){if(s.d)n++})});
@@ -258,8 +259,8 @@ del:function(){try{localStorage.removeItem("wk_acc");localStorage.removeItem("wk
 function loc(){return location.origin+location.pathname}
 function loadSb(){return new Promise(function(res,rej){if(sb)return res(sb);
 function mk(){try{sb=window.supabase.createClient(AC.url,AC.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-sb.auth.onAuthStateChange(function(ev,s){acct=s&&s.user?{email:s.user.email}:null;if(ev==="PASSWORD_RECOVERY"){av3="rc";drawAuth();$("#ovAuth").classList.add("show")}drawAcc()});
-sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;acct=s&&s.user?{email:s.user.email}:null;drawAcc()});res(sb)}catch(x){rej(x)}}
+sb.auth.onAuthStateChange(function(ev,s){acct=s&&s.user?{email:s.user.email,id:s.user.id}:null;if(ev==="PASSWORD_RECOVERY"){av3="rc";drawAuth();$("#ovAuth").classList.add("show")}drawAcc();if(acct)syRun()});
+sb.auth.getSession().then(function(r){var s=r.data&&r.data.session;acct=s&&s.user?{email:s.user.email,id:s.user.id}:null;drawAcc();if(acct)syRun()});res(sb)}catch(x){rej(x)}}
 if(window.supabase&&window.supabase.createClient){mk();return}
 var sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";sc.onload=mk;sc.onerror=function(){rej(new Error("load"))};document.head.appendChild(sc)})}
 var DBG=true;
@@ -297,7 +298,7 @@ else{var pe3=vPw(p,"");if(pe3)return msg(pe3);if(p!==p2)return msg("两次输入
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.closest&&e.target.closest("#au"))submitAuth()});
 function drawAcc(){var el=$("#acc");if(!el)return;var u=curUser();
 el.innerHTML='<div class="eh"><b>账号</b><span class="sub">'+modeLabel()+'</span></div>'+
-(u?'<div style="margin:6px 0 10px">'+esc(u.email)+'</div><div class="cus" style="flex-wrap:wrap"><button class="sm" data-a="aopen" data-v="pw">修改密码</button><button class="sm" data-a="alogout">退出登录</button><button class="sm" data-a="adel" style="color:#d33">删除账号</button></div>':'<p class="note" style="margin:6px 0 10px">未登录。云端同步还没有做，登录目前只用于账号流程。</p><div class="cus"><button class="fin" data-a="aopen" data-v="in" style="height:44px">登录</button><button class="sm" data-a="aopen" data-v="up" style="flex:none">注册</button></div>')+
+(u?'<div style="margin:6px 0 10px">'+esc(u.email)+'</div><div class="cus" style="flex-wrap:wrap"><button class="sm" data-a="aopen" data-v="pw">修改密码</button><button class="sm" data-a="alogout">退出登录</button><button class="sm" data-a="adel" style="color:#d33">删除账号</button></div>'+syHtml():'<p class="note" style="margin:6px 0 10px">未登录。登录后可以开启云同步，换设备也能看到自己的数据。</p><div class="cus"><button class="fin" data-a="aopen" data-v="in" style="height:44px">登录</button><button class="sm" data-a="aopen" data-v="up" style="flex:none">注册</button></div>')+
 '<p class="note" id="acm" style="margin:8px 0 0"></p>'+(demoOn()?'<p class="note" style="margin:6px 0 0">演示模式：账号只保存在这个浏览器里，不是安全的真登录，也不能找回密码。连接下面的 Supabase 后才是真账号。</p>':'')}
 function saveSb(){var u=$("#sbu").value.trim(),k=$("#sbk").value.trim(),n=$("#sbn");
 if(!/^https:\/\/[^\s\/]+$/.test(u.replace(/\/+$/,""))){n.textContent="项目网址应以 https:// 开头，例如 https://xxxx.supabase.co。";return}
@@ -306,6 +307,37 @@ if(/^sb_secret_/.test(k)){n.textContent="这是 secret 密钥，不能放在前�
 try{var q=k.split(".");if(q.length===3){var pl=JSON.parse(atob(q[1].replace(/-/g,"+").replace(/_/g,"/")));if(pl.role&&pl.role!=="anon"){n.textContent="这个密钥的角色是 "+pl.role+"，不能放在前端。请换成 anon 密钥。";return}}}catch(x){}
 AC={url:u.replace(/\/+$/,""),key:k};sv("wk_sbcfg",AC);sb=null;acct=null;$("#sbk").value="";n.textContent="已保存，正在连接…";
 loadSb().then(function(){n.textContent="已启用 Supabase。可以用上面的注册和登录测试。";drawAcc()}).catch(function(){n.textContent="无法加载 Supabase。这个页面的运行环境可能不允许连接外部服务，真正使用时需要放在你自己的网页或 app 里。"})}
+var SY=ld("wk_sync",null)||{on:false,uid:null,at:null,dirty:false},syT=null,syBusy=0,syGen=0,syRow=null,syMsg="",syDf=0,syReady=0;setTimeout(function(){syReady=1},1500);
+function sv2(){try{localStorage.setItem("wk_sync",JSON.stringify(SY))}catch(e){}}
+function uid(){return acct&&acct.id}
+function errTxt(e){return String((e&&e.message)||e||"").slice(0,120)}
+function syNote(t){syMsg=t;var n=$("#syn");if(n)n.textContent=t}
+function markDirty(){if(typeof SY==="undefined"||!SY||!SY.on||!syReady)return;syGen++;if(!SY.dirty){SY.dirty=true;sv2()}clearTimeout(syT);if(!syRow)syT=setTimeout(syRun,4000)}
+function snap(){var o={};SK.forEach(function(k){o[k]=ld(k,null)});return {v:1,k:o}}
+function localEmpty(){return !ld("wk_hist",[]).length&&!ld("wk_wlog",[]).length&&!ld("wk_food",[]).length&&!ld("wk_cus",[]).length}
+function syApply(row){var d=(row&&row.data&&row.data.k)||{};HALT=1;clearTimeout(syT);SK.forEach(function(k){try{if(d[k]==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(d[k]))}catch(e){}});SY.uid=uid();SY.at=row.updated_at;SY.dirty=false;syRow=null;sv2();syNote("已从云端下载，正在刷新…");setTimeout(function(){location.reload()},300)}
+function syUp(c,prev){var g=syGen,now=new Date().toISOString(),q=prev?c.from("user_data").update({data:snap(),updated_at:now}).eq("user_id",uid()).eq("updated_at",prev).select("updated_at"):c.from("user_data").upsert({user_id:uid(),data:snap(),updated_at:now}).select("updated_at");
+return q.then(function(r){if(r.error)throw r.error;var d=Array.isArray(r.data)?r.data[0]:r.data;
+if(!d)return c.from("user_data").select("data,updated_at").eq("user_id",uid()).maybeSingle().then(function(r2){if(r2.error)throw r2.error;if(!r2.data)return syUp(c,null);syRow=r2.data;clearTimeout(syT);syMsg="";drawAcc()});
+SY.uid=uid();SY.at=d.updated_at;SY.dirty=syGen!==g;syRow=null;sv2();syNote("已同步 "+new Date().toLocaleTimeString());if(SY.dirty){clearTimeout(syT);syT=setTimeout(syRun,4000)}})}
+function syRun(){if(demoOn()||!SY.on||!uid()||syBusy||HALT)return Promise.resolve();syBusy=1;syNote("正在同步…");
+return loadSb().then(function(c){return c.from("user_data").select("data,updated_at").eq("user_id",uid()).maybeSingle().then(function(r){if(r.error)throw r.error;var row=r.data,me=SY.uid===uid();
+if(!row)return syUp(c,null);
+if(me&&row.updated_at===SY.at){if(SY.dirty)return syUp(c,row.updated_at);syNote("已同步 "+new Date().toLocaleTimeString());return}
+if(me&&!SY.dirty)return syApply(row);
+if(JSON.stringify(row.data&&row.data.k)===JSON.stringify(snap().k)){SY.uid=uid();SY.at=row.updated_at;SY.dirty=false;sv2();syNote("已同步 "+new Date().toLocaleTimeString());return}
+if(!me&&localEmpty())return syApply(row);
+syRow=row;clearTimeout(syT);syMsg="";drawAcc()})}).catch(function(e){syNote("同步失败："+errTxt(e))}).then(function(){syBusy=0})}
+function syForce(){if(!uid()||syBusy)return;syBusy=1;loadSb().then(function(c){return syUp(c,null)}).catch(function(e){syNote("同步失败："+errTxt(e))}).then(function(){syBusy=0;drawAcc()})}
+function syDelete(){return loadSb().then(function(c){return c.from("user_data").delete().eq("user_id",uid())}).then(function(r){if(r&&r.error)throw r.error;SY={on:false,uid:null,at:null,dirty:false};syRow=null;sv2();syMsg="云端数据已删除，云同步已关闭。";drawAcc()}).catch(function(e){syMsg="删除云端数据失败："+errTxt(e);drawAcc()})}
+function syHtml(){if(demoOn())return '<p class="note" style="margin:10px 0 0">云同步需要先连接 Supabase。</p>';
+return '<div style="border-top:1px solid rgba(128,128,128,.25);margin-top:12px;padding-top:10px"><b>云同步</b>'+
+'<label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px"><input type="checkbox" id="syon" '+(SY.on?"checked":"")+' style="width:20px;height:20px;flex:none;margin-top:1px"><span>开启云同步：把训练、饮食和身体数据（包括体重、身高、年龄等健康相关信息）保存到你的账号，换设备登录也能看到。关闭后云端已有的数据会保留，可以在下面删除。</span></label>'+
+(syRow?'<p class="note" style="margin:6px 0;color:#d33">这台设备和云端的数据不一样，请选择保留哪一份（另一份会被覆盖）：</p><div class="cus" style="flex-wrap:wrap"><button class="sm" data-a="syc">用云端数据</button><button class="sm" data-a="syl">用这台设备的数据</button></div>':'')+
+'<p class="note" id="syn" style="margin:6px 0">'+esc(syMsg)+'</p>'+
+'<button class="sm" data-a="sydel" style="color:#d33">删除云端数据</button></div>'}
+document.addEventListener("change",function(e){if(e.target.id==="syon"){SY.on=e.target.checked;sv2();if(SY.on){syMsg="";syRun()}else{clearTimeout(syT);syRow=null;syMsg="云同步已关闭。云端已有的数据还在。";drawAcc()}}});
+document.addEventListener("visibilitychange",function(){if(!SY.on||!uid()||syRow)return;if(document.hidden){if(SY.dirty){clearTimeout(syT);syRun()}}else syRun()});
 if(!demoOn())loadSb().catch(function(){});
 var sel="";
 function prChk(i,s){if(!s.d)return;var best=0;ld("wk_hist",[]).forEach(function(r){r.ex.forEach(function(x){if(x.n===ex[i].n)x.s.forEach(function(q){if(q.w>best)best=q.w})})});if(best&&s.w>best){var p=$("#pr");p.textContent="新纪录！"+ex[i].n+" "+U(s.w)+UN();p.style.display="block";setTimeout(function(){p.style.display="none"},2500)}}
@@ -357,11 +389,13 @@ else if(a==="rm"){ex.splice(i,1);render()}
 else if(a==="open"){drawPicks();$("#ovPick").classList.add("show")}else if(a==="grp"){grp=b.dataset.g;drawPicks()}else if(a==="cadd"){var nm=$("#cn").value.trim();if(nm){LIB.unshift([nm,"自定义",""]);var cs=ld("wk_cus",[]);cs.unshift(nm);sv("wk_cus",cs);$("#cn").value="";grp="自定义";drawPicks()}}
 else if(a==="pick"){ex.push({n:b.dataset.n,s:[{w:0,r:0,d:0}]});$("#ovPick").classList.remove("show");render()}
 else if(a==="exp"){var dump={};["wk_ex","wk_t0","wk_cus","wk_hist","wk_bw","wk_body","wk_wlog","wk_set","wk_act","wk_food","wk_avoid"].forEach(function(k){dump[k]=ld(k,null)});var tx=JSON.stringify(dump,null,1),ta=$("#ex");ta.value=tx;ta.style.display="block";ta.select();$("#exn").textContent="数据已显示在上方，请全选后复制，保存到备忘录或文件。";try{navigator.clipboard.writeText(tx).then(function(){$("#exn").textContent="已复制到剪贴板，可直接粘贴保存。"},function(){})}catch(err){}}
-else if(a==="del"){if(!dflag){dflag=1;b.textContent="再点一次确认删除";setTimeout(function(){dflag=0;b.textContent="删除全部数据"},4000)}else{dflag=0;b.textContent="删除全部数据";["wk_ex","wk_cus","wk_hist","wk_bw","wk_body","wk_wlog","wk_set","wk_act","wk_food","wk_avoid"].forEach(function(k){try{localStorage.removeItem(k)}catch(err){}});foods=[];avoid=[];ex=[];wl=[];bd={h:"",a:"",s:"",g:""};cfg={u:"kg"};LIB=LIB.filter(function(x){return x[1]!=="自定义"});t0=Date.now();sv("wk_t0",t0);rest=0;showRest();render();drawS();$("#dn").textContent="已删除全部数据。"}}
+else if(a==="del"){if(!dflag){dflag=1;b.textContent="再点一次确认删除";setTimeout(function(){dflag=0;b.textContent="删除全部数据"},4000)}else{dflag=0;b.textContent="删除全部数据";var wasSy=SY.on&&uid();if(wasSy){SY.on=false;clearTimeout(syT);sv2();syDelete()}["wk_ex","wk_cus","wk_hist","wk_bw","wk_body","wk_wlog","wk_set","wk_act","wk_food","wk_avoid"].forEach(function(k){try{localStorage.removeItem(k)}catch(err){}});foods=[];avoid=[];ex=[];wl=[];bd={h:"",a:"",s:"",g:""};cfg={u:"kg"};LIB=LIB.filter(function(x){return x[1]!=="自定义"});t0=Date.now();sv("wk_t0",t0);rest=0;showRest();render();drawS();$("#dn").textContent=wasSy?"已删除这台设备上的数据，云端数据也在删除（结果见上方账号卡片），云同步已关闭。":"已删除全部数据。"}}
 else if(a==="tab"){tab(b.dataset.t)}else if(a==="aopen"){av3=b.dataset.v;drawAuth();$("#ovAuth").classList.add("show")}
 else if(a==="asub"){submitAuth()}
-else if(a==="alogout"){A().signOut().then(function(){drawAcc()})}
-else if(a==="adel"){if(!aflag){aflag=1;b.textContent="再点一次确认删除账号";setTimeout(function(){aflag=0;drawAcc()},4000)}else{aflag=0;A().del().then(function(r){drawAcc();$("#acm").textContent=r.msg||""}).catch(function(){drawAcc();$("#acm").textContent="删除失败，请稍后再试。"})}}
+else if(a==="syc"){if(syRow)syApply(syRow)}else if(a==="syl"){syForce()}
+else if(a==="sydel"){if(!syDf){syDf=1;b.textContent="再点一次确认删除云端数据";setTimeout(function(){syDf=0;drawAcc()},4000)}else{syDf=0;syDelete()}}
+else if(a==="alogout"){var pf=(SY.on&&SY.dirty&&uid()&&!syRow)?(clearTimeout(syT),syRun()):Promise.resolve();pf.then(function(){return A().signOut()}).then(function(){syRow=null;syMsg="";drawAcc()})}
+else if(a==="adel"){if(!aflag){aflag=1;b.textContent="再点一次确认删除账号";setTimeout(function(){aflag=0;drawAcc()},4000)}else{aflag=0;A().del().then(function(r){if(r.ok&&!demoOn()){SY={on:false,uid:null,at:null,dirty:false};syRow=null;sv2()}drawAcc();$("#acm").textContent=r.msg||""}).catch(function(){drawAcc();$("#acm").textContent="删除失败，请稍后再试。"})}}
 else if(a==="sbsave"){saveSb()}
 else if(a==="sbclr"){try{localStorage.removeItem("wk_sbcfg")}catch(x){}AC=null;sb=null;acct=null;$("#sbn").textContent="已改回演示模式。";drawAcc()}
 else if(a==="av"){var v2=b.dataset.v,ix=avoid.indexOf(v2);if(ix>-1)avoid.splice(ix,1);else avoid.push(v2);sv("wk_avoid",avoid);drawAvoid();if(recs.length)genRec()}
